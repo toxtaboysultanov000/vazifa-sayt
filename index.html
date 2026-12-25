@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TASKFLOW — vazifalar boshqaruvi</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%236d5dfc'/><path d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='4'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ========== SIDEBAR ========== -->
+  <aside class="sidebar" id="sidebar" aria-label="Asosiy menyu">
+    <div class="logo"><span class="logo-mark">✓</span> TASKFLOW</div>
+    <nav id="nav">
+      <button data-view="dashboard"><span>🏠</span>Dashboard</button>
+      <button data-view="all"><span>📋</span>Barcha vazifalar<b data-count="all"></b></button>
+      <button data-view="today"><span>📅</span>Bugungi vazifalar<b data-count="today"></b></button>
+      <button data-view="planned"><span>🗓️</span>Rejalashtirilgan<b data-count="planned"></b></button>
+      <button data-view="important"><span>⭐</span>Muhim vazifalar<b data-count="important"></b></button>
+      <button data-view="done"><span>✅</span>Bajarilganlar<b data-count="done"></b></button>
+      <button data-view="categories"><span>🏷️</span>Kategoriyalar</button>
+      <button data-view="settings"><span>⚙️</span>Sozlamalar</button>
+    </nav>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ========== ASOSIY QISM ========== -->
+  <div class="app">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menyuni ochish" aria-expanded="false">☰</button>
+      <h1 id="pageTitle">Dashboard</h1>
+      <button class="icon-btn" id="themeBtn" aria-label="Mavzuni almashtirish">🌙</button>
+      <button class="btn primary" id="addBtn" aria-label="Yangi vazifa qo‘shish">＋<span class="add-text"> Yangi vazifa</span></button>
+    </header>
+
+    <main>
+      <!-- Dashboard -->
+      <section id="dashboardView">
+        <div class="welcome">
+          <h2 id="welcome">Xush kelibsiz!</h2>
+          <p id="todayDate"></p>
+        </div>
+
+        <div class="stats">
+          <article class="card stat"><span>Jami vazifalar</span><strong id="statTotal">0</strong></article>
+          <article class="card stat green"><span>Bajarilgan</span><strong id="statDone">0</strong></article>
+          <article class="card stat blue"><span>Jarayonda</span><strong id="statActive">0</strong></article>
+          <article class="card stat red"><span>Kechiktirilgan</span><strong id="statOverdue">0</strong></article>
+        </div>
+
+        <article class="card">
+          <div class="row"><h3>Bajarilish foizi</h3><strong id="percent">0%</strong></div>
+          <div class="progress" id="progress" role="progressbar" aria-label="Bajarilish foizi" aria-valuemin="0" aria-valuemax="100"><div id="progressBar"></div></div>
+        </article>
+
+        <h3 class="section-title">Oxirgi qo‘shilgan vazifalar</h3>
+        <div class="task-list" id="recentList"></div>
+      </section>
+
+      <!-- Vazifalar ro‘yxati -->
+      <section id="tasksView" hidden>
+        <div class="filters card">
+          <input type="search" id="search" placeholder="🔍 Vazifa nomi bo‘yicha qidirish..." aria-label="Qidirish">
+          <select id="filterCategory" aria-label="Kategoriya"></select>
+          <select id="filterPriority" aria-label="Muhimlik">
+            <option value="">Daraja: barchasi</option>
+            <option value="high">Yuqori</option>
+            <option value="medium">O‘rta</option>
+            <option value="low">Past</option>
+          </select>
+          <select id="filterStatus" aria-label="Holat">
+            <option value="">Holat: barchasi</option>
+            <option value="active">Bajarilmagan</option>
+            <option value="done">Bajarilgan</option>
+          </select>
+          <select id="sort" aria-label="Saralash">
+            <option value="dueAsc">Yaqin muddat</option>
+            <option value="dueDesc">Uzoq muddat</option>
+            <option value="newest">Avval yangi</option>
+            <option value="oldest">Avval eski</option>
+          </select>
+        </div>
+        <p class="muted" id="resultCount" aria-live="polite"></p>
+        <div class="task-list" id="taskList"></div>
+      </section>
+
+      <!-- Kategoriyalar -->
+      <section id="categoriesView" hidden>
+        <form class="card category-form" id="categoryForm">
+          <input type="text" id="categoryName" maxlength="24" placeholder="Yangi kategoriya nomi" aria-label="Kategoriya nomi" required>
+          <input type="color" id="categoryColor" value="#6d5dfc" aria-label="Kategoriya rangi">
+          <button class="btn primary">Qo‘shish</button>
+        </form>
+        <div class="category-grid" id="categoryGrid"></div>
+      </section>
+
+      <!-- Sozlamalar -->
+      <section id="settingsView" hidden>
+        <article class="card setting">
+          <div><h3>Ismingiz</h3><p class="muted">Dashboard’dagi salomlashishda ko‘rinadi</p></div>
+          <input type="text" id="userName" maxlength="30" placeholder="Ismingizni yozing" aria-label="Ismingiz">
+        </article>
+        <article class="card setting">
+          <div><h3>Tungi rejim</h3><p class="muted">Dark / Light Mode</p></div>
+          <button class="btn" id="themeSettingBtn">Almashtirish</button>
+        </article>
+        <article class="card setting">
+          <div><h3>Barcha vazifalarni tozalash</h3><p class="muted">Bu amalni ortga qaytarib bo‘lmaydi</p></div>
+          <button class="btn danger" id="clearBtn">Tozalash</button>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========== VAZIFA MODALI ========== -->
+  <dialog id="taskModal" aria-labelledby="modalTitle">
+    <form id="taskForm" novalidate>
+      <div class="row">
+        <h2 id="modalTitle">Yangi vazifa</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Yopish">✕</button>
+      </div>
+      <label>Vazifa nomi *
+        <input type="text" name="title" maxlength="100" autocomplete="off">
+        <small data-error="title"></small>
+      </label>
+      <label>Tavsifi
+        <textarea name="description" rows="3" maxlength="500"></textarea>
+      </label>
+      <div class="form-grid">
+        <label>Kategoriya *
+          <select name="category"></select>
+          <small data-error="category"></small>
+        </label>
+        <label>Muhimlik darajasi *
+          <select name="priority">
+            <option value="low">Past</option>
+            <option value="medium">O‘rta</option>
+            <option value="high">Yuqori</option>
+          </select>
+        </label>
+        <label>Boshlanish sanasi *
+          <input type="date" name="start">
+          <small data-error="start"></small>
+        </label>
+        <label>Tugash muddati *
+          <input type="date" name="due">
+          <small data-error="due"></small>
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" data-close>Bekor qilish</button>
+        <button type="submit" class="btn primary">Saqlash</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ========== TASDIQLASH OYNASI ========== -->
+  <dialog id="confirmModal" class="small" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">Tasdiqlang</h2>
+    <p id="confirmText"></p>
+    <div class="actions">
+      <button class="btn" id="confirmNo" autofocus>Yo‘q</button>
+      <button class="btn danger" id="confirmYes">Ha, o‘chirish</button>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
